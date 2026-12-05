@@ -29,71 +29,6 @@
 		max-width: 100%;
 	}
 
-	.vizion-modulargrid-panel {
-		display: flex;
-		align-items: center;
-		flex-wrap: nowrap;
-		gap: 8px;
-		min-width: 0;
-		width: 100%;
-		padding: 8px 10px;
-		border: 1px solid #e2e2e2;
-		border-radius: 8px;
-		background: #fff;
-		overflow-x: auto;
-	}
-
-	.vizion-modulargrid-panel--filters {
-		flex-wrap: nowrap;
-		align-items: center;
-		overflow-x: auto;
-	}
-
-	.vizion-modulargrid-panel--filters .mg-control-group {
-		flex-wrap: nowrap;
-		align-items: center;
-		row-gap: 0;
-	}
-
-	.vizion-modulargrid-panel--tree-filters {
-		overflow-x: auto;
-	}
-
-	.vizion-modulargrid-panel--tree-filters > .mg-tree-filters {
-		flex: 1 1 auto;
-	}
-
-	.vizion-modulargrid-panel > * {
-		flex: 0 0 auto;
-	}
-
-	.vizion-modulargrid-main {
-		border: 1px solid #e2e2e2;
-		border-radius: 8px;
-		background: #fff;
-		padding: 4px 0;
-	}
-
-	.vizion-modulargrid .mg-control-group {
-		flex-direction: row;
-		align-items: center;
-		gap: 6px;
-		min-width: auto;
-	}
-
-	.vizion-modulargrid .mg-label {
-		white-space: nowrap;
-		color: #666;
-		font-size: 12px;
-	}
-
-	.vizion-modulargrid .mg-inline-buttons {
-		flex-wrap: nowrap;
-	}
-
-	.vizion-modulargrid .mg-compact-filters {
-		flex-wrap: nowrap;
-	}
 
 	.vizion-modulargrid .mg-compact-filter-picker .mg-select {
 		width: 145px;
@@ -142,11 +77,6 @@
 		min-width: 120px;
 	}
 
-	.vizion-modulargrid .mg-table-scroll {
-		height: 540px;
-		overflow: auto;
-		padding-bottom: 4px;
-	}
 
 	.vizion-modulargrid .mg-table thead th {
 		position: sticky;
@@ -178,18 +108,6 @@
 		font-size: 12px;
 	}
 
-	.vizion-modulargrid-log {
-		margin-top: 12px;
-		padding: 8px 0 0 0;
-		border-top: 1px solid #e2e2e2;
-		font-size: 13px;
-		color: #555;
-	}
-
-	.vizion-modulargrid-log strong {
-		color: #222;
-	}
-
 	.vizion-modulargrid .mg-row-detail-value,
 	.vizion-modulargrid .mg-row-detail-field-value {
 		white-space: pre-wrap;
@@ -199,16 +117,13 @@
 	}
 
 	@media (max-width: 720px) {
-		.vizion-modulargrid .mg-table-scroll {
-			height: 420px;
-		}
 	}
 </style>
 
 <div id="<?php echo htmlspecialchars($containerId, ENT_QUOTES); ?>" class="vizion-modulargrid-shell">
 	<div class="vizion-modulargrid">
 		<div id="<?php echo htmlspecialchars($gridId, ENT_QUOTES); ?>"></div>
-		<div id="<?php echo htmlspecialchars($logId, ENT_QUOTES); ?>" class="vizion-modulargrid-log"></div>
+		<div id="<?php echo htmlspecialchars($logId, ENT_QUOTES); ?>" class="vizion-modulargrid-log mg-action-status" role="status"></div>
 	</div>
 </div>
 
@@ -219,6 +134,7 @@
 		CompactFiltersPlugin,
 		HeaderMenuPlugin,
 		InfoPlugin,
+		ActionStatusPlugin,
 		InfiniteScrollPlugin,
 		ModularGrid,
 		ResetPlugin,
@@ -304,7 +220,7 @@
 	}
 
 	layoutChildren.push(
-		{ type: 'view', key: 'main', className: 'vizion-modulargrid-main' },
+		{ type: 'view', key: 'main', className: 'mg-admin-table-view' },
 		{ type: 'zone', key: 'statusZone', className: 'vizion-modulargrid-panel vizion-modulargrid-panel--status' }
 	);
 
@@ -577,6 +493,7 @@
 				...(TREE_FILTER_FIELDS.length > 0 ? [TreeFiltersPlugin] : []),
 				HeaderMenuPlugin,
 				InfoPlugin,
+				ActionStatusPlugin,
 				SelectionPlugin,
 				RowActionsPlugin,
 				BulkActionsPlugin,
@@ -632,22 +549,17 @@
 				rowActions: {
 					headerMenu: {
 						enabled: true,
-						buttonLabel: '...',
 						items: [{ type: 'columnVisibility', label: tr('columns', 'Columns'), showReset: true, resetLabel: tr('reset_columns', 'Reset columns') }]
 					},
 					items: [{ key: 'copy-clipboard', label: tr('copy_to_clipboard', 'Copy to clipboard'), onClick(context) { copyReportRow(context.row); } }]
 				},
 				reset: { zone: 'topLine1', order: 35, label: tr('reset', 'Reset'), sections: STATE_SECTIONS },
 				sessionStorage: { key: 'vizion-modulargrid-' + (REPORT_CONFIG?.report || 'report') + '-' + FILTER_STORAGE_SIGNATURE, sections: STATE_SECTIONS },
-				info: { zone: 'statusZone', order: 10, displayMode: 'loaded' },
+				info: { zone: 'statusZone', order: 10, displayMode: 'loaded' }, actionStatus: { zone: 'statusZone', element: document.querySelector(LOG_SELECTOR) },
 				rowDetail: { rowIdKey: '__row_key', clearOnDataReload: true, detailRenderer(row) { return createDetailContent(row); } },
 				infiniteScroll: { threshold: 180, pageSize: BATCH_SIZE, containerSelector: '.mg-table-scroll' }
 			},
 			columns: reportCellTools.buildColumns(REPORT_COLUMNS)
-		});
-
-		grid.on('data:appended', ({ appendedCount, totalLoaded }) => {
-			setLog(tr('loaded_more_rows', 'Loaded %s more rows. %s rows are currently loaded.').replace('%s', String(appendedCount)).replace('%s', String(totalLoaded)));
 		});
 
 		grid.on('detail:changed', (payload = {}) => {

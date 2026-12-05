@@ -6,41 +6,7 @@
 .vizion-chart-filter-shell {
 	width: 100%;
 	max-width: 100%;
-	margin-bottom: 10px;
-}
-
-.vizion-chart-filter-panel {
-	display: flex;
-	align-items: center;
-	flex-wrap: nowrap;
-	gap: 8px;
-	min-width: 0;
-	width: 100%;
-	padding: 8px 10px;
-	border: 1px solid #e2e2e2;
-	border-radius: 8px;
-	background: #fff;
-	overflow-x: auto;
-}
-
-.vizion-chart-filter-panel + .vizion-chart-filter-panel {
-	margin-top: 6px;
-}
-
-.vizion-chart-filter-panel-filters {
-	overflow-x: auto;
-}
-
-.vizion-chart-filter-panel .mg-control-group,
-.vizion-chart-filter-panel .mg-compact-filters,
-.vizion-chart-filter-panel .mg-compact-filter-list,
-.vizion-chart-filter-panel .mg-compact-filter-picker {
-	flex-wrap: nowrap;
-	align-items: center;
-}
-
-.vizion-chart-filter-panel .mg-label {
-	white-space: nowrap;
+	margin-bottom: 8px;
 }
 
 .vizion-chart-filter-panel .mg-input,

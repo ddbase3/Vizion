@@ -279,3 +279,12 @@ translation. Vizion generic report displays are reused by other consumers
 and are not globally restricted by this unrelated schema feature. Report
 query endpoints and scope authorization remain the reporting owner's duty.
 This patch does not change report records, retention or exports.
+
+The frameless ModularGrid zone styling changes only presentation in the
+consuming templates. It does not change their data processing, storage,
+retention, recipients or network requests.
+
+
+The ModularGrid zone and footer changes are presentation-only. Existing report action output elements are placed in the grid footer without
+copying or persisting message content. Filter layout changes are visual only.
+No new network calls, storage, recipients or data retention are introduced.

@@ -28,60 +28,6 @@
 		max-width: 100%;
 	}
 
-	.vizion-matrix-report-grid .vizion-matrix-report-panel {
-		display: flex;
-		align-items: center;
-		flex-wrap: nowrap;
-		gap: 8px;
-		min-width: 0;
-		width: 100%;
-		padding: 8px 10px;
-		border: 1px solid #e2e2e2;
-		border-radius: 8px;
-		background: #fff;
-		overflow-x: auto;
-	}
-
-	.vizion-matrix-report-grid .vizion-matrix-report-panel--filters {
-		flex-wrap: nowrap;
-		align-items: center;
-		overflow-x: auto;
-	}
-
-	.vizion-matrix-report-grid .vizion-matrix-report-panel--filters .mg-control-group {
-		flex-wrap: nowrap;
-		align-items: center;
-		row-gap: 0;
-	}
-
-	.vizion-matrix-report-grid .vizion-matrix-report-panel > * {
-		flex: 0 0 auto;
-	}
-
-	.vizion-matrix-report-grid .vizion-matrix-report-main {
-		border: 1px solid #e2e2e2;
-		border-radius: 8px;
-		background: #fff;
-		padding: 4px 0;
-	}
-
-	.vizion-matrix-report-grid .mg-control-group {
-		flex-direction: row;
-		align-items: center;
-		gap: 6px;
-		min-width: auto;
-	}
-
-	.vizion-matrix-report-grid .mg-label {
-		white-space: nowrap;
-		color: #666;
-		font-size: 12px;
-	}
-
-	.vizion-matrix-report-grid .mg-inline-buttons,
-	.vizion-matrix-report-grid .mg-compact-filters {
-		flex-wrap: nowrap;
-	}
 
 	.vizion-matrix-report-grid .mg-compact-filter-picker .mg-select {
 		width: 145px;
@@ -121,11 +67,6 @@
 		width: 260px;
 	}
 
-	.vizion-matrix-report-grid .mg-table-scroll {
-		height: 540px;
-		overflow: auto;
-		padding-bottom: 4px;
-	}
 
 	.vizion-matrix-report-grid .mg-table thead th {
 		position: sticky;
@@ -273,7 +214,6 @@
 		text-align: center;
 	}
 
-
 	.vizion-matrix-report-cell-sub {
 		margin-top: 2px;
 		font-size: 11px;
@@ -281,29 +221,14 @@
 		color: #777;
 	}
 
-	.vizion-matrix-report-log {
-		margin-top: 12px;
-		padding: 8px 0 0 0;
-		border-top: 1px solid #e2e2e2;
-		font-size: 13px;
-		color: #555;
-	}
-
-	.vizion-matrix-report-log strong {
-		color: #222;
-	}
-
 	@media (max-width: 720px) {
-		.vizion-matrix-report-grid .mg-table-scroll {
-			height: 420px;
-		}
 	}
 </style>
 
 <div id="<?php echo htmlspecialchars($containerId, ENT_QUOTES); ?>" class="vizion-matrix-report-shell">
 	<div class="vizion-matrix-report-grid">
 		<div id="<?php echo htmlspecialchars($gridId, ENT_QUOTES); ?>"></div>
-		<div id="<?php echo htmlspecialchars($logId, ENT_QUOTES); ?>" class="vizion-matrix-report-log"></div>
+		<div id="<?php echo htmlspecialchars($logId, ENT_QUOTES); ?>" class="vizion-matrix-report-log mg-action-status" role="status"></div>
 	</div>
 </div>
 
@@ -314,6 +239,7 @@
 		CompactFiltersPlugin,
 		HeaderMenuPlugin,
 		InfoPlugin,
+		ActionStatusPlugin,
 		InfiniteScrollPlugin,
 		ModularGrid,
 		ResetPlugin,
@@ -380,7 +306,7 @@
 		children: [
 			{ type: 'zone', key: 'topLine1', className: 'vizion-matrix-report-panel vizion-matrix-report-panel--main' },
 			{ type: 'zone', key: 'topLine2', className: 'vizion-matrix-report-panel vizion-matrix-report-panel--filters' },
-			{ type: 'view', key: 'main', className: 'vizion-matrix-report-main' },
+			{ type: 'view', key: 'main', className: 'mg-admin-table-view' },
 			{ type: 'zone', key: 'statusZone', className: 'vizion-matrix-report-panel vizion-matrix-report-panel--status' }
 		]
 	};
@@ -672,6 +598,7 @@
 				CompactFiltersPlugin,
 				HeaderMenuPlugin,
 				InfoPlugin,
+				ActionStatusPlugin,
 				SelectionPlugin,
 				RowActionsPlugin,
 				BulkActionsPlugin,
@@ -710,12 +637,12 @@
 					]
 				},
 				rowActions: {
-					headerMenu: { enabled: true, buttonLabel: '...', items: [{ type: 'columnVisibility', label: tr('columns', 'Columns'), showReset: true, resetLabel: tr('reset_columns', 'Reset columns') }] },
+					headerMenu: { enabled: true, items: [{ type: 'columnVisibility', label: tr('columns', 'Columns'), showReset: true, resetLabel: tr('reset_columns', 'Reset columns') }] },
 					items: [{ key: 'copy-clipboard', label: tr('copy_to_clipboard', 'Copy to clipboard'), onClick(context) { copyMatrixRow(context.row); } }]
 				},
 				reset: { zone: 'topLine1', order: 40, label: tr('reset', 'Reset'), sections: ['query', 'filters', 'filterVisibility', 'columns', 'selection', 'detailView'] },
 				sessionStorage: { key: 'vizion-matrix-report-' + (REPORT_CONFIG?.report || 'report') + '-' + FILTER_STORAGE_SIGNATURE, sections: ['query', 'filters', 'filterVisibility', 'columns', 'selection'] },
-				info: { zone: 'statusZone', order: 10, displayMode: 'loaded' },
+				info: { zone: 'statusZone', order: 10, displayMode: 'loaded' }, actionStatus: { zone: 'statusZone', element: document.querySelector(LOG_SELECTOR) },
 				rowDetail: {
 					rowIdKey: '__row_key',
 					clearOnDataReload: true,
@@ -732,7 +659,6 @@
 			columns: reportCellTools.buildColumns(REPORT_COLUMNS)
 		});
 
-		grid.on('data:appended', ({ appendedCount, totalLoaded }) => setLog(tr('loaded_more_rows', 'Loaded %s more rows. %s rows are currently loaded.').replace('%s', String(appendedCount)).replace('%s', String(totalLoaded))));
 		grid.on('detail:changed', (payload = {}) => { if (payload.rowId) setLog(tr('opened_matrix_detail', 'Opened matrix detail for %s').replace('%s', payload.rowId)); });
 
 		await grid.init();
