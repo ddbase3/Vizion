@@ -288,3 +288,7 @@ retention, recipients or network requests.
 The ModularGrid zone and footer changes are presentation-only. Existing report action output elements are placed in the grid footer without
 copying or persisting message content. Filter layout changes are visual only.
 No new network calls, storage, recipients or data retention are introduced.
+
+### CSV export cells
+
+The existing CSV exporter serializes structured field values as JSON and prefixes formula-like text to reduce spreadsheet formula execution. It does not retrieve or authorize data itself. The owning authorized report or configuration display supplies the data; no new persistent export store or recipient is introduced. Local copies require the recipient to apply the applicable retention and access controls.

@@ -192,3 +192,7 @@ Declare a top-level `rowKey` array whose aliases identify one logical result row
 For backwards compatibility, reports that have not yet been assigned `rowKey` keep their original content-derived selection behavior. New and migrated report definitions should always configure a stable identity. Grouped reports should use grouping keys, not a user-selected aggregate or a presentation label.
 
 Browser column state supplies the requested grid field projection. Hiding a field without needing it for sort, search, filters, row identity, or renderers avoids a projection join. The `export.fields` whitelist remains independent of visible grid columns.
+
+## CSV structured fields and formula protection
+
+The existing CSV exporter JSON-encodes array/object cells, uses standard doubled-quote escaping, and prefixes formula-like strings with an apostrophe to reduce spreadsheet formula execution. This also applies to headers. JSON remains the lossless structured configuration format. Existing scalar boolean serialization is retained. The data owner must authorize the projection before exporting; the exporter does not resolve or redact domain credentials.

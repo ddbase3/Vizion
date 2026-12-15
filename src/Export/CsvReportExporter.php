@@ -31,9 +31,9 @@ final class CsvReportExporter extends AbstractReportExporter {
 		}
 
 		fputcsv($stream, array_map(
-			fn(array $column): string => $this->getColumnLabel($column),
+			fn(array $column): string => $this->formatCell($this->getColumnLabel($column)),
 			$result->columns
-		), ',', '"', '\\');
+		), ',', '"', '');
 
 		foreach($result->rows as $row) {
 			if(!is_array($row)) {
@@ -42,9 +42,9 @@ final class CsvReportExporter extends AbstractReportExporter {
 
 			$values = [];
 			foreach($result->columns as $index => $column) {
-				$values[] = $this->getRowValue($row, $column, $index);
+				$values[] = $this->formatCell($this->getRowValue($row, $column, $index));
 			}
-			fputcsv($stream, $values, ',', '"', '\\');
+			fputcsv($stream, $values, ',', '"', '');
 		}
 
 		rewind($stream);
@@ -56,6 +56,16 @@ final class CsvReportExporter extends AbstractReportExporter {
 		}
 
 		return $csv;
+	}
+
+	/** Serialize structured cells losslessly and prevent spreadsheet formula execution. */
+	private function formatCell(mixed $value): mixed {
+		if (is_array($value) || (is_object($value) && !$value instanceof \Stringable)) {
+			return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+		}
+		if ($value instanceof \Stringable) $value = (string)$value;
+		if (is_string($value) && preg_match('/^(?:[\x00-\x20]*[=+@-]|[\t\r\n])/D', $value) === 1) return "'" . $value;
+		return $value;
 	}
 
 	public function getMimeType(): string {
